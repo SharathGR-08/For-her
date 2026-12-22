@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#150a12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%23e2486e%22 d=%22M16 29S3 20.5 3 11.5C3 7 6.5 4 10.2 4c2.6 0 4.6 1.4 5.8 3.3C17.2 5.4 19.2 4 21.8 4 25.5 4 29 7 29 11.5 29 20.5 16 29 16 29z%22/%3E%3C/svg%3E">
+<title>For you</title>
+<meta name="claude:search" content="An interactive love letter. Break the wax seal on a 3D envelope, then walk through animated 3D scenes: a universe of words, a lake full of paper lanterns, a tree through all seasons, a flower made of sentences, a globe, a fluffy panda in a gift box, roses and a night garden, ending in a letter and fireworks over water. Photos can be added as a portrait made of letters and as polaroids. Dark, romantic, with music.">
+<style>
+@font-face { font-family: 'Great Vibes'; src: url('assets/great-vibes.woff2'); font-display: block; }
+@font-face { font-family: 'Cormorant'; src: url('assets/cormorant.woff2'); font-weight: 500; }
+@font-face { font-family: 'Cormorant'; src: url('assets/cormorant-italic.woff2'); font-weight: 500; font-style: italic; }
+:root { --night: #150a12; --paper: #f5e8dc; --paper-dim: #e6d2c4; --wine: #8f1f3f; --rose: #f4a9ba; --ink: #3a1722; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--night); color: var(--paper); font: 500 20px/1.45 Cormorant, Georgia, serif; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 4px; border-radius: 4px; }
+.script { font-family: 'Great Vibes', 'Segoe Script', cursive; font-weight: 400; }
+
+/* the envelope */
+#gate { position: fixed; inset: 0; z-index: 20; background: #0a0509; transition: opacity .9s; }
+#gate iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity 1.2s; }
+#gate.ready iframe { opacity: 1; }
+#env { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+#env:focus-visible { outline-offset: -8px; }
+#gate.open #env { cursor: default; }
+#gate.gone { opacity: 0; pointer-events: none; }
+.hint { position: absolute; bottom: max(6vh, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-style: italic; font-size: 23px; color: #f3cfd4; text-shadow: 0 1px 10px #000; opacity: 0; transition: opacity .8s 1.4s; pointer-events: none; }
+#gate.ready .hint { opacity: 1; }
+#gate.open .hint { opacity: 0; transition-delay: 0s; }
+
+/* the scenes */
+#stage, #stage iframe, #veil { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+#veil { pointer-events: none; z-index: 5; }
+#cap { position: fixed; left: 0; right: 0; top: 0; padding: max(5.500vh, 30px) 24px 70px; text-align: center; pointer-events: none; z-index: 6; opacity: 0; transition: opacity .45s; text-shadow: 0 1px 14px #000c, 0 0 3px #0008; background: linear-gradient(#0a0409a6, #0a040960 55%, transparent); }
+#cap.dark { background: linear-gradient(#07040af5 45%, #07040ab8 72%, transparent); }
+#cap.on { opacity: 1; transition: opacity 1.2s; }
+#cap h2 { font-weight: 500; font-size: clamp(30px, 5.200vh + .8vw, 58px); line-height: 1.08; letter-spacing: -.01em; text-wrap: balance; }
+#cap p { font-style: italic; font-size: clamp(19px, 2.500vh, 26px); margin-top: 8px; color: #fbdce0; text-wrap: balance; transition: opacity .6s; }
+#bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 12px max(18px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); pointer-events: none; opacity: 0; transition: opacity .8s; }
+#bar.on { opacity: 1; }
+#bar > * { pointer-events: auto; }
+#ticks { display: flex; gap: 2px; flex: 0 1 340px; }
+#ticks button { flex: 1; height: 44px; padding: 0; position: relative; min-width: 0; }
+#ticks button::after { content: ''; position: absolute; left: 1px; right: 1px; top: 21px; height: 2px; background: #ffffff40; border-radius: 2px; transition: background .5s, height .3s, top .3s; }
+#ticks button.seen::after { background: var(--rose); }
+#ticks button.now::after { height: 5px; top: 19.500px; background: var(--paper); }
+#ticks button:disabled { cursor: default; }
+#snd { margin-left: auto; width: 44px; height: 44px; display: grid; place-items: center; opacity: .8; filter: drop-shadow(0 1px 4px #000); }
+#snd svg { width: 21px; } #snd.off .w { display: none; } #snd:not(.off) .x { display: none; }
+#next { background: var(--paper); color: var(--ink); min-height: 46px; padding: 4px 24px 6px; border-radius: 4px; font-size: 21px; white-space: nowrap; opacity: 0; transform: translateY(8px); transition: opacity .8s, transform .8s, background .2s; pointer-events: none; }
+#next.on { opacity: 1; transform: none; pointer-events: auto; }
+#next:hover { background: #fff; }
+
+/* the letter */
+#letter { position: fixed; inset: 0; z-index: 8; overflow: auto; background: radial-gradient(ellipse at 50% 30%, #42182a, var(--night) 75%); visibility: hidden; }
+#letter.on { visibility: visible; }
+#fall { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.page { position: relative; width: min(620px, 90vw); margin: 7vh auto; padding: clamp(30px, 6vw, 60px) clamp(24px, 6vw, 60px); background: linear-gradient(#fffaf3, #f8ecdf); color: var(--ink); border-radius: 3px; box-shadow: 0 30px 80px #0009; font-size: clamp(21px, 2.600vh, 25px); line-height: 1.5; }
+.page.pic { margin-top: 130px; }
+#clip { float: right; width: clamp(112px, 28%, 165px); aspect-ratio: 4 / 5; object-fit: cover; margin: clamp(-120px, -14vw, -84px) -8px 8px 18px; padding: 8px 8px 26px; background: #fff; box-shadow: 0 10px 26px #3a172255; transform: rotate(5deg); }
+.page h1 { font-size: clamp(42px, 8vw, 62px); line-height: 1.15; color: var(--wine); overflow-wrap: anywhere; }
+#body { white-space: pre-wrap; margin: 20px 0 26px; }
+#body span { opacity: 0; transition: opacity .5s; }
+#body span.on { opacity: 1; }
+.after { opacity: 0; transition: opacity 1.4s; }
+.after.on { opacity: 1; }
+.sign { font-size: clamp(34px, 6vw, 46px); color: var(--wine); line-height: 1.2; }
+#days { font-style: italic; margin-top: 16px; color: #7c4452; }
+#last { display: block; margin-top: 28px; padding: 6px 26px 9px; min-height: 50px; background: var(--wine); color: #fff3ea; border-radius: 4px; font-size: 23px; transition: background .2s; }
+#last:hover { background: #a92850; }
+.again { margin-top: 14px; padding: 6px 0; color: var(--wine); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; min-height: 44px; }
+.credit { font-size: 15px; color: #c595a0; text-align: center; margin: 0 auto 90px; width: min(560px, 86vw); position: relative; }
+@media (max-width: 560px) { #ticks { gap: 0; } #next { padding-inline: 18px; font-size: 20px; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<canvas id="veil" aria-hidden="true"></canvas>
+<div id="cap" aria-live="polite"><h2></h2><p></p></div>
+<section id="letter" aria-label="Letter">
+  <canvas id="fall"></canvas>
+  <article class="page">
+    <img id="clip" alt="" hidden>
+    <h1 class="script" id="dear"></h1>
+    <div id="body"></div>
+    <div class="after"><div class="script sign" id="sign"></div><p id="days"></p><button id="last">One last thing</button><button class="again" id="again">Read it all again</button></div>
+  </article>
+</section>
+<div id="bar">
+  <div id="ticks"></div>
+  <button id="snd" aria-label="Music on or off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5m0-5-5 5"/></svg></button>
+  <button id="next"></button>
+</div>
+<div id="gate">
+  <iframe src="scenes/gate.html" title="" tabindex="-1" aria-hidden="true"></iframe>
+  <button id="env" aria-label="Break the seal and open the envelope"></button>
+  <p class="hint">break the seal</p>
+</div>
+
+<script src="config.js"></script>
+<script>
+const L = Object.assign({ herName: 'you', from: '', since: '', song: '', christmas: true, photos: [], captions: [], letter: '' }, window.LOVE || {})
+const $ = (q) => document.querySelector(q)
+const NAME = L.herName, phone = Math.min(innerWidth, innerHeight) < 600 || /Android|iPhone|iPad/i.test(navigator.userAgent)
+
+/* The story. t: title, s: [[seconds, line], ...], w: seconds until the button shows, b: button text, q: scene options */
+const PIC = L.ascii || L.photos.slice(0, 3)          // her photos, one full screen each, spread through the story
+const STORY = [
+  PIC[0] && { f: 'ascii', q: 'i=0', wait: true, t: 'Hold still', s: [[0, 'I am drawing you from memory.'], [5.5, 'That smile. I started there.']], w: 11, hideTitle: 8, b: 'How did you do that?' },
+  { f: 'universe', wait: true, t: 'Before you', s: [[0, 'there was a lot of space, and not much in it.'], [7, 'Then everything found its direction.']], w: 13, b: 'And then?' },
+  { f: 'lanterns', wait: true, t: 'So I made a wish', s: [[0, 'One, at first.'], [7.5, 'Then I could not stop.']], w: 14, hideTitle: 12.5, b: 'Go on' },
+  { f: 'seasons', wait: true, t: 'I want every season with you', s: [[0, 'The ones with flowers.'], [15.5, 'The cold ones too.']], w: 18.5, b: 'All of them' },
+  PIC[1] && { f: 'ascii', q: 'i=1', wait: true, t: 'Then you looked at me', s: [[0, 'and I forgot what I was saying.']], w: 11, hideTitle: 6.5, b: 'I remember that' },
+  { f: 'flower', wait: true, t: 'I tried to say it properly', s: [[0, 'I looked it up in every language I could find.'], [10, 'It is the same sentence, 117 times.']], w: 17, b: 'What else?' },
+  { f: 'birds', wait: true, t: 'I asked the birds to help', s: [[0, 'Give them a moment.'], [9, 'They have been practising.'], [18, 'Your name took them all week.']], w: 21.5, hideTitle: 26, b: 'Good birds' },
+  { f: 'globe', dark: true, t: 'I checked the rest of the world', s: [[0, 'to see if anyone had a better way to say it.'], [9, 'They all have one. I only want to say it to you.']], w: 13, b: 'Only me?' },
+  { f: 'teddy', wait: true, t: 'For when I am not there', s: [[0, 'Something is in here.'], [8.5, 'He is made entirely of I love you. Hug accordingly.']], w: 11, b: 'Hello, panda' },
+  { f: 'hold', wait: true, t: 'This one needs you', s: [[0, 'Press the heart and hold it.']], full: ['See? It only works with you', 'It has been full ever since.'], w: 25, b: 'Keep it' },
+  PIC[2] && { f: 'ascii', q: 'i=2', wait: true, t: 'And all of you', s: [[0, 'Look closely. It is your name, thousands of times.']], w: 12, hideTitle: 9, b: 'That is me' },
+  { f: 'bouquet', wait: true, t: 'Thirty-six lilies', s: [[0, 'Give them a little while to open.'], [10, 'No water needed. They will not wilt.']], w: 13, b: 'Thank you' },
+  L.album && L.photos.length && { f: 'portrait', t: 'My favourite view', s: [[0, 'Touch it. Look closely at what it is written in.']], w: 12, b: 'That is me' },
+  L.album && L.photos.length > 1 && { f: 'memories', t: 'Things I kept', s: [[0, 'Move them around. Tap one to look closer.']], w: 9, b: 'I remember' },
+  L.christmas && { f: 'christmas', wait: true, t: 'Merry Christmas, ' + NAME, s: [[0, 'Wait for the star.'], [9, 'You are still the best thing under any tree.']], w: 11, b: 'One more place' },
+  { f: 'garden', wait: true, t: 'I kept the best one for last', s: [[0, 'A garden, just for you.'], [6.5, 'Stay until it gets dark.'], [14, '']], w: 21, b: 'Open the letter', q: phone ? 'q=low' : 'q=medium', hideTitle: 13 },
+].filter(Boolean)
+const END = STORY.length, FIN = END + 1             // FIN: fireworks, after the letter
+const FINALE = { f: 'finale', wait: true, t: 'Look up', s: [[0, 'One last thing.']], w: 21, b: 'Read it all again', hideTitle: 4.5 }
+
+if (L.photos[0]) { $('#clip').src = L.photos[0]; $('#clip').hidden = false; $('.page').classList.add('pic') }
+document.title = 'For ' + NAME
+STORY.concat({ t: 'The letter' }).forEach((c, i) => { const b = document.createElement('button'); b.disabled = true; b.setAttribute('aria-label', 'Chapter ' + (i + 1)); b.onclick = () => go(i); $('#ticks').append(b) })
+
+let cur = -1, seen = -1, timers = [], ready = null, fallOn = false
+/* between chapters: the picture she is leaving breaks into thousands of small pieces, each still carrying its bit of the
+   picture, and the next scene is already there behind them. The pieces take the shape of what comes next.
+   WebGL in a worker, so it keeps moving while a heavy 3D scene loads. */
+function veilMain(self) {
+  let c, gl, W, H, P, S, B = {}, it, at, t0 = 0, t1 = -1, busy = false, shown = true, M, N, say = () => {}
+  const R = Math.random, T = Math.PI * 2, cv = (w, h) => { if (self.OffscreenCanvas) return new OffscreenCanvas(w, h); const a = document.createElement('canvas'); a.width = w; a.height = h; return a }
+  // first shape, how many shapes, wind x, wind y, outward push, gravity, swirl, tumbling, flapping, starts at the rim, start x, start y
+  const MODE = { ascii: [8, 24, 0, .22, .55, 0, .12, 1.1, 0, 0, 0, 0], universe: [7, 1, 0, 0, 0, 0, 2.3, 3, 0, 1, 0, 0], lanterns: [7, 1, .08, 1.25, .1, 0, .1, 1.5, 0, 0, 0, -1], seasons: [0, 4, 1.25, .3, .1, .2, .1, 4.5, 0, 0, -1, -.4], flower: [0, 3, 0, .1, .75, .1, .75, 4.5, 0, 0, 0, 0], birds: [5, 1, .75, 1, .25, 0, 0, .5, 1, 0, -.8, -1],
+    globe: [8, 24, 0, 0, 0, 0, 1.7, 1.6, 0, 1, 0, 0], teddy: [4, 1, 0, .25, 1, .5, 0, 2, 0, 0, 0, 0], hold: [4, 1, 0, 0, 0, 0, 1.1, 2, 0, 1, 0, -.1], bouquet: [0, 3, -1.2, .35, .1, .2, -.1, 4.5, 0, 0, 1, -.4], christmas: [6, 1, .25, -.1, .15, 1.5, 0, 2, 0, 0, 0, 1], garden: [0, 3, .15, .95, .35, 0, .25, 4, 0, 0, 0, -1], letter: [0, 3, 1.1, .2, .2, .35, 0, 4.5, 0, 0, -1, .5], finale: [7, 1, 0, 1.4, .3, 0, 0, 2, 0, 0, 0, -1] }
+  const MOVE = `uniform float t,o,asp,k[12];float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
+    float age(vec2 P,vec4 r){vec2 g=vec2(k[10]*asp,k[11]);float q=length(P-g)/length(vec2(asp,1.)+abs(g));q=mix(q,1.-q,k[9]);return o<0.?0.:max(0.,o-max(0.,q*.95+(ns(P*1.7+3.)-.5)*.45+r.x*.14));}
+    vec3 fly(vec2 P,vec4 r,float e){vec2 g=vec2(k[10]*asp,k[11]),d=P-g;float a=k[6]*e*e*1.1,s=k[9]>.5?exp(-1.5*e*e):1.;d=mat2(cos(a),sin(a),-sin(a),cos(a))*d*s;vec2 p=g+d+normalize(P-g+.001)*k[4]*e*(.5+r.y)+vec2(k[2],k[3])*e*e*(.6+.9*r.y)+vec2(0.,-.5*k[5]*e*e);p+=vec2(sin(e*4.+r.z*6.3),cos(e*3.3+r.w*6.3))*.07*min(1.,e*2.);return vec3(p,(r.z-.32)*1.5*e*(1.-.6*k[9]));}
+    vec4 pj(vec3 p){float w=3.-p.z;return vec4(p.x*3./asp,p.y*3.,(w*10.1-2.)/9.9,w);}`
+  function prog(v, f) {
+    const p = gl.createProgram(); for (const [k, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(k); gl.shaderSource(q, '#version 300 es\nprecision highp float;' + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q) }
+    gl.linkProgram(p); const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a) } return { p, u, a: (s) => gl.getAttribLocation(p, s) }
+  }
+  const buf = (d, k = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(k, b); gl.bufferData(k, d, gl.STATIC_DRAW); return b }
+  const attr = (pr, name, b, n, div) => { const l = pr.a(name); if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(l, div) }
+  const tex = (a, old) => { const t = old || gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t }
+  function shapes() { // 32 white shapes: petals, leaf, heart, dove, snowflake, light, then letters
+    const a = cv(1024, 512), x = a.getContext('2d'), cell = (i, f) => { x.save(); x.translate(i % 8 * 128 + 64, (i >> 3) * 128 + 64); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = 'round'; x.beginPath(); f(); x.restore() }
+    cell(0, () => { x.moveTo(0, 58); x.bezierCurveTo(-30, 46, -60, 4, -44, -32); x.bezierCurveTo(-32, -58, -10, -58, 0, -44); x.bezierCurveTo(10, -58, 32, -58, 44, -32); x.bezierCurveTo(60, 4, 30, 46, 0, 58); x.fill() })
+    cell(1, () => { x.moveTo(0, 58); x.bezierCurveTo(-54, 30, -48, -44, 0, -58); x.bezierCurveTo(48, -44, 54, 30, 0, 58); x.fill() })
+    cell(2, () => { x.moveTo(-4, 58); x.bezierCurveTo(-52, 42, -62, -30, -20, -52); x.bezierCurveTo(20, -66, 60, -30, 46, 10); x.bezierCurveTo(38, 38, 18, 54, -4, 58); x.fill() })
+    cell(3, () => { x.moveTo(0, 60); x.bezierCurveTo(-40, 26, -36, -26, 0, -60); x.bezierCurveTo(36, -26, 40, 26, 0, 60); x.fill() })
+    cell(4, () => { x.moveTo(0, 54); x.bezierCurveTo(-88, -6, -52, -62, -26, -52); x.bezierCurveTo(-10, -48, -2, -34, 0, -26); x.bezierCurveTo(2, -34, 10, -48, 26, -52); x.bezierCurveTo(52, -62, 88, -6, 0, 54); x.fill() })
+    cell(5, () => { x.ellipse(0, 2, 8, 32, 0, 0, T); x.fill(); x.beginPath(); x.moveTo(-9, 26); x.lineTo(0, 22); x.lineTo(9, 26); x.lineTo(13, 52); x.lineTo(0, 45); x.lineTo(-13, 52); x.fill(); for (const s of [-1, 1]) { x.beginPath(); x.moveTo(0, -16); x.bezierCurveTo(s * 20, -38, s * 44, -34, s * 62, -10); x.lineTo(s * 50, -6); x.lineTo(s * 46, 4); x.lineTo(s * 36, 5); x.lineTo(s * 30, 14); x.lineTo(s * 20, 13); x.lineTo(0, 20); x.fill() } })
+    cell(6, () => { x.lineWidth = 8; for (let i = 0; i < 6; i++) { x.rotate(T / 6); x.moveTo(0, 0); x.lineTo(0, -56); x.moveTo(0, -28); x.lineTo(16, -43); x.moveTo(0, -28); x.lineTo(-16, -43) } x.stroke() })
+    cell(7, () => { x.arc(0, 0, 40, 0, T); x.fill() })
+    ;[...(M || 'ILOVEYOU')].slice(0, 12).concat([...'ILOVEYOU\u2665always\u2665ILOVEYOU']).slice(0, 24).forEach((s, i) => cell(8 + i, () => { x.font = '900 112px Georgia,"Nirmala UI",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, 0, 4, 120) }))
+    return a
+  }
+  function grid() { // enough pieces to tile the screen, exactly edge to edge
+    const rows = W > H ? 27 : 42, cols = Math.max(8, Math.round(rows * W / H)), p = [], q = []; N = rows * cols; B.cs = [1 / cols, 1 / rows]; for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) { p.push((x + .5) / cols, (y + .5) / rows); q.push(R(), R(), R(), R()) } B.c = buf(new Float32Array(p)); B.r = buf(new Float32Array(q))
+  }
+  function init() {
+    at = tex(shapes()); it = null; const v = [], id = [], n = 4; for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) v.push(x / n - .5, y / n - .5); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * (n + 1) + x; id.push(i, i + 1, i + n + 1, i + 1, i + n + 2, i + n + 1) } B.v = buf(new Float32Array(v)); B.i = buf(new Uint16Array(id), gl.ELEMENT_ARRAY_BUFFER); B.n = id.length; grid()
+    const s = []; for (let i = 0; i < 1500 * 4; i++) s.push(R()); B.s = buf(new Float32Array(s))
+    P = prog(`in vec2 v,c;in vec4 r;uniform vec2 cs;out vec2 w,m;out vec3 n;out vec4 q;${MOVE}
+      mat3 rot(vec3 a,float g){float s=sin(g),c=cos(g),k=1.-c;return mat3(k*a.x*a.x+c,k*a.x*a.y+a.z*s,k*a.x*a.z-a.y*s,k*a.x*a.y-a.z*s,k*a.y*a.y+c,k*a.y*a.z+a.x*s,k*a.x*a.z+a.y*s,k*a.y*a.z-a.x*s,k*a.z*a.z+c);}
+      void main(){vec2 P=(c*2.-1.)*vec2(asp,1.);float e=age(P,r),g=smoothstep(.05,.32,e),gr=mix(1.,1.95,smoothstep(0.,.1,e)),life=1.05+.65*r.y,sc=gr*(1.-smoothstep(life*.5,life,e));vec2 u=v*gr;w=c+u*cs;vec2 X=(w*2.-1.)*vec2(asp,1.);
+        float br=r.w<.3?1.:0.,fl=k[8]*g;vec3 l=vec3(v*vec2(2.*asp*cs.x,2.*cs.y)*sc,0.);float z=(v.x*v.x*1.5+v.y*v.y*.6-.12)*cs.y*2.2*g*sc;if(k[8]>.5)z=abs(v.x)*sin(e*17.+r.x*6.)*1.1*2.*cs.y*sc*g;l.z=z;
+        vec3 nn=normalize(vec3(-(k[8]>.5?sign(v.x)*sin(e*17.+r.x*6.)*1.1:3.*v.x)*g,-1.2*v.y*g*(1.-k[8]),1.));mat3 A=rot(normalize(r.xyz-.5+vec3(0.,0.,k[8]*3.)),k[7]*max(0.,e-.07)*(.5+r.w)*(r.x>.5?1.:-1.)*(k[8]>.5?.5:1.));l=A*l;n=A*nn;
+        // until it lets go, the picture moves like cloth
+        float D=length(X-vec2(asp*.8,-.85)),en=smoothstep(0.,.5,t)*(1.-g),wv=sin(D*6.-t*6.5);float ef=max(0.,e-.07);vec3 p=e>0.?fly(P,r,ef):vec3(P,0.);p.z+=.012*smoothstep(0.,.05,e)*(1.+r.x);p+=l;p.z+=.045*(.5+.5*wv)*en;q=vec4(g,exp(-e*5.)*g+.0,cos(D*6.-t*6.5)*en,r.w);
+        float id=floor(k[0]+floor(r.z*.999*k[1]));m=(vec2(mod(id,8.),floor(id/8.))+vec2(v.x,-v.y)*.97+.5)/vec2(8.,4.);gl_Position=sc<.01||p.z>2.6?vec4(9.,9.,9.,1.):pj(p);}`,
+      `in vec2 w,m;in vec3 n;in vec4 q;uniform sampler2D img,sh;out vec4 c;void main(){vec2 u=vec2(w.x,1.-w.y);float s=smoothstep(.3,.7,texture(sh,m,-.7).a),a=mix(1.,s,smoothstep(.0,.35,q.x));if(a<.06)discard;vec3 k=texture(img,u).rgb,av=textureLod(img,u,6.).rgb;av=av/max(.12,max(av.r,max(av.g,av.b)));
+        vec3 N=normalize(n);if(N.z<0.)N=-N;vec3 L=normalize(vec3(-.45,.7,.6));float d=max(0.,dot(N,L)),sp=pow(max(0.,dot(N,normalize(L+vec3(0.,0.,1.)))),30.);k*=1.+.09*q.z;k=mix(k,(k*1.12+av*.05)*(.5+.72*d)+(av*.5+.5)*sp*.3,q.x);k+=av*q.y*.42;c=vec4(k,a);}`)
+    S = prog(`in vec4 r;uniform float px;uniform sampler2D img;out vec4 q;${MOVE}void main(){vec2 u=vec2(fract(r.x*7.3+r.z),fract(r.y*5.1+r.w)),P=(u*2.-1.)*vec2(asp,1.);float e=age(P,r)*(1.1+.5*r.w);vec3 p=fly(P,r,e*1.12);float f=smoothstep(0.,.12,e)*(1.-smoothstep(.5,1.75,e));vec3 av=textureLod(img,vec2(u.x,1.-u.y),5.).rgb;q=vec4(av/max(.15,max(av.r,max(av.g,av.b)))*.75+vec3(.25,.2,.15),f*(.4+.6*sin(e*14.+r.x*40.)*.5+.3));gl_Position=f<.01||p.z>2.5?vec4(9.,9.,9.,1.):pj(p);gl_PointSize=px*(5.+22.*pow(r.z,5.))*3./(3.-p.z);}`, 'in vec4 q;out vec4 c;void main(){float d=length(gl_PointCoord-.5);c=vec4(q.rgb*q.a*(exp(-d*d*40.)*.55+smoothstep(.12,.02,d))*smoothstep(.5,.3,d),0.);}')
+  }
+  let mode = MODE.seasons
+  function frame() {
+    if (!busy) return
+    const n = performance.now() / 1000, t = n - t0, o = t1 < 0 ? -1 : n - t1, asp = W / H
+    if (!gl.isContextLost() && it) {
+      gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+      const use = (p) => { gl.useProgram(p.p); const u = p.u; gl.uniform1f(u.t, t); gl.uniform1f(u.o, o); gl.uniform1f(u.asp, asp); gl.uniform1fv(u['k[0]'], mode); gl.uniform1i(u.img, 0); if (u.sh) gl.uniform1i(u.sh, 1); return u }
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, at); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, it)
+      gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); let u = use(P); gl.uniform2fv(u.cs, B.cs); attr(P, 'v', B.v, 2, 0); attr(P, 'c', B.c, 2, 1); attr(P, 'r', B.r, 4, 1); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, B.i); gl.drawElementsInstanced(gl.TRIANGLES, B.n, gl.UNSIGNED_SHORT, 0, N)
+      for (let i = 0; i < 6; i++) { gl.disableVertexAttribArray(i); gl.vertexAttribDivisor(i, 0) }
+      if (o >= 0) { gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); u = use(S); gl.uniform1f(u.px, H / 900); attr(S, 'r', B.s, 4, 0); gl.drawArrays(gl.POINTS, 0, W > H ? 1500 : 800); gl.disableVertexAttribArray(S.a('r')); gl.depthMask(true) }
+    }
+    if (!shown) { shown = true; say({ shown: 1 }) }
+    if (o > 3.1) { busy = false; gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); say({ done: 1 }); return }
+    ;(self.requestAnimationFrame || ((f) => setTimeout(f, 16)))(frame)
+  }
+  return (m) => {
+    if (m.say) say = m.say
+    if (m.canvas) { c = m.canvas; M = m.name; W = c.width = Math.round(m.w * m.pr); H = c.height = Math.round(m.h * m.pr); gl = c.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, depth: true, powerPreference: 'high-performance' }); if (gl) { init(); c.addEventListener('webglcontextlost', (e) => e.preventDefault()); c.addEventListener('webglcontextrestored', init) } }
+    else if (m.w) { W = c.width = Math.round(m.w * m.pr); H = c.height = Math.round(m.h * m.pr); if (gl) grid() }
+    if (m.go) {
+      if (!gl) return say({ shown: 1 })
+      mode = new Float32Array(MODE[m.go] || MODE.seasons); if (m.img) { it = tex(m.img, it); m.img.close && m.img.close() } else if (!it || !busy) { const a = cv(16, 9), x = a.getContext('2d'); x.fillStyle = '#1a0a14'; x.fillRect(0, 0, 16, 9); it = tex(a, it) }
+      t0 = performance.now() / 1000; t1 = -1; shown = false; if (!busy) { busy = true; frame() }
+    }
+    if (m.off && busy && t1 < 0) t1 = performance.now() / 1000 + Math.max(0, .3 - (performance.now() / 1000 - t0))
+  }
+}
+let veilSaid = () => {}
+const veilSend = (() => {
+  const c = $('#veil'), size = () => ({ w: innerWidth, h: innerHeight, pr: Math.min(phone ? 1.25 : 1.5, devicePixelRatio || 1) }), name = NAME.toUpperCase(); let send
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['const h=(' + veilMain + ')(self);h({say:m=>postMessage(m)});onmessage=e=>h(e.data)'], { type: 'text/javascript' }))), o = c.transferControlToOffscreen()
+    w.postMessage({ canvas: o, name, ...size() }, [o]); w.onmessage = (e) => veilSaid(e.data); send = (m, t = []) => w.postMessage(m, t)
+  } catch (e) { const h = veilMain(window); h({ say: (m) => veilSaid(m) }); h({ canvas: c, name, ...size() }); send = h }
+  addEventListener('resize', () => send(size()))
+  return send
+})()
+/* a picture of what is on screen now. Scenes take their own (see the small script at the top of each scene file). */
+let gotSnap = null
+function grab() {
+  const f = $('#gate iframe') || $('#stage iframe'), l = $('#letter').classList.contains('on')
+  if (l) return paper()
+  if (!f) return Promise.resolve(null)
+  return new Promise((ok) => { gotSnap = (b) => { gotSnap = null; ok(b || null) }; f.contentWindow.postMessage({ snap: 1 }, '*'); setTimeout(() => gotSnap && gotSnap(null), 450) })
+}
+function paper() {
+  const w = innerWidth, h = innerHeight, a = document.createElement('canvas'), x = a.getContext('2d'); a.width = w; a.height = h; const g = x.createRadialGradient(w / 2, h * .3, 0, w / 2, h * .3, Math.max(w, h) * .75); g.addColorStop(0, '#42182a'); g.addColorStop(1, '#150a12'); x.fillStyle = g; x.fillRect(0, 0, w, h)
+  const p = $('.page').getBoundingClientRect(); x.fillStyle = '#fbf2e8'; x.fillRect(p.left, p.top, p.width, p.height); x.textBaseline = 'middle'
+  const put = (e) => { const b = e.getBoundingClientRect(), s = getComputedStyle(e); if (!e.textContent.trim() || b.bottom < 0 || b.top > h) return; x.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; x.fillStyle = s.color; x.fillText(e.textContent, b.left, b.top + b.height / 2) }
+  document.querySelectorAll('#body span.on, #dear, #sign').forEach(put); const l = $('#last').getBoundingClientRect(); x.fillStyle = '#8f1f3f'; x.fillRect(l.left, l.top, l.width, l.height); const k = $('#clip'); if (!k.hidden) { const b = k.getBoundingClientRect(); try { x.save(); x.translate(b.left + b.width / 2, b.top + b.height / 2); x.rotate(.087); const kw = k.offsetWidth, kh = k.offsetHeight; x.fillStyle = '#fff'; x.fillRect(-kw / 2, -kh / 2, kw, kh); const iw = kw - 16, ih = kh - 34, s = Math.max(iw / k.naturalWidth, ih / k.naturalHeight); x.drawImage(k, (k.naturalWidth - iw / s) / 2, (k.naturalHeight - ih / s) / 2, iw / s, ih / s, -kw / 2 + 8, -kh / 2 + 8, iw, ih); x.restore() } catch (e) {} }
+  return createImageBitmap(a).catch(() => null)
+}
+const later = (s, f) => timers.push(setTimeout(f, s * 1000))
+function line(text) { const p = $('#cap p'); p.style.opacity = 0; later(0.6, () => { p.textContent = text; p.style.opacity = 1 }) }
+function showNext() { $('#next').classList.add('on') }
+
+let turn = 0
+async function go(i) {
+  if (i < 0 || i > FIN || i === cur) return
+  const me = ++turn, c = i === END ? { f: 'letter' } : i === FIN ? FINALE : STORY[i]
+  cur = i; seen = Math.max(seen, i); chime(); timers.forEach(clearTimeout); timers = []; ready = null
+  document.querySelectorAll('#ticks button').forEach((b, k) => { b.className = (k <= seen ? 'seen' : '') + (k === i ? ' now' : ''); b.disabled = k > seen })
+  $('#cap').classList.remove('on'); $('#next').classList.remove('on'); $('#bar').classList.add('on')
+  const img = await grab(); if (me !== turn) return
+  await new Promise((ok) => { const w = setTimeout(ok, 700); veilSaid = (m) => { if (m.shown) { clearTimeout(w); requestAnimationFrame(() => requestAnimationFrame(ok)) } if (m.done && me === turn) $('#veil').style.zIndex = '' }; $('#veil').style.zIndex = i === END || $('#letter').classList.contains('on') ? 9 : ''; veilSend({ go: c.f, img }, img ? [img] : []) })
+  if (me !== turn) return
+  // the picture of the old scene covers the screen now: swap what is behind it, so only one scene ever uses the GPU
+  $('#stage').textContent = ''; $('#gate') && $('#gate').remove(); $('#letter').classList.toggle('on', i === END)
+  if (i === END) { later(.25, () => veilSend({ off: 1 })); return letter() }
+  const f = document.createElement('iframe'); let started = false
+  const start = () => {
+    if (started || me !== turn) return
+    started = true; veilSend({ off: 1 })
+    later(1.15, () => { $('#cap').classList.toggle('dark', !!c.dark); $('#cap h2').textContent = c.t; $('#cap p').textContent = c.s[0][1]; $('#cap p').style.opacity = 1; $('#cap').classList.add('on') })
+    c.s.slice(1).forEach(([s, t]) => later(s + 0.5, () => line(t)))
+    if (c.hideTitle) later(c.hideTitle, () => $('#cap').classList.remove('on'))
+    $('#next').textContent = c.b; later(c.w, showNext)
+  }
+  f.title = c.t; if (c.wait) ready = start; else f.onload = start; f.src = 'scenes/' + c.f + '.html' + (c.q ? '?' + c.q : ''); $('#stage').append(f)
+  later(c.wait ? 60 : 20, start)
+}
+addEventListener('message', (e) => {
+  const m = e.data && e.data.love, c = STORY[cur]
+  if (m === 'snap') gotSnap && gotSnap(e.data.img)
+  else if (m === 'gate') { gateReady = true; $('#gate') && $('#gate').classList.add('ready') }
+  else if (m === 'opened') leaveGate()
+  else if (m === 'ready') { if (ready) ready(); ready = null }
+  else if (m === 'full' && c && c.full) { $('#cap h2').textContent = c.full[0]; line(c.full[1]); later(2, showNext) }
+  else if (m === 'boom') boom()
+  else if (m === 'rise') boom(true)
+  else if (m) key(m)
+})
+const key = (k) => { if (cur < 0) return; if (k === 'ArrowRight' && (cur < seen || $('#next').classList.contains('on'))) go(cur + 1); if (k === 'ArrowLeft') go(cur - 1) }
+addEventListener('keydown', (e) => key(e.key))
+$('#next').onclick = () => go(cur === FIN ? 0 : cur + 1)
+$('#last').onclick = () => go(FIN)
+$('#again').onclick = () => go(0)
+
+/* the letter writes itself, word by word */
+function letter() {
+  $('#letter').scrollTop = 0; $('#dear').textContent = NAME + ','; $('#sign').textContent = L.from; $('#body').textContent = ''
+  document.querySelectorAll('.after').forEach((e) => e.classList.remove('on'))
+  const days = L.since ? Math.floor((Date.now() - new Date(L.since + 'T00:00')) / 864e5) : 0
+  $('#days').textContent = days > 0 ? days.toLocaleString() + ' days of us, so far.' : ''
+  let t = 1.4
+  L.letter.split(/(\s+)/).forEach((w) => { const s = document.createElement('span'); s.textContent = w; $('#body').append(s); if (w.trim()) { later(t, () => s.classList.add('on')); t += /[.!?,]$/.test(w) ? 0.42 : 0.15 } })
+  later(t + 0.6, () => document.querySelectorAll('.after').forEach((e) => e.classList.add('on')))
+  if (!fallOn) { fallOn = true; petals() }
+}
+function petals() {
+  const c = $('#fall'), x = c.getContext('2d'); let W, H
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight }; size(); addEventListener('resize', size)
+  const P = [...Array(phone ? 26 : 46)].map(() => ({ x: Math.random(), y: Math.random(), s: 5 + Math.random() * 9, v: 0.025 + Math.random() * 0.04, a: Math.random() * 6, h: 335 + Math.random() * 25 }))
+  let last = performance.now()
+  ;(function f(n) {
+    if (cur !== END) { fallOn = false; return }
+    const dt = Math.min(0.05, (n - last) / 1000) || 0; last = n; x.clearRect(0, 0, W, H)
+    for (const p of P) { p.y += p.v * dt; p.a += dt; if (p.y > 1.05) { p.y = -0.05; p.x = Math.random() }
+      x.save(); x.translate((p.x + Math.sin(p.a * 0.7) * 0.03) * W, p.y * H); x.rotate(p.a * 0.8); x.scale(1, 0.45 + 0.5 * Math.abs(Math.sin(p.a))); x.fillStyle = `hsla(${p.h},75%,72%,.75)`; x.beginPath(); x.moveTo(0, -p.s); x.quadraticCurveTo(p.s, -p.s * 0.4, 0, p.s); x.quadraticCurveTo(-p.s, -p.s * 0.4, 0, -p.s); x.fill(); x.restore() }
+    requestAnimationFrame(f)
+  })(last)
+}
+
+/* music: your song if config has one, otherwise a slow music box played live */
+let ac, out, song, muted = false, chime = () => {}, boom = () => {}  // chime: a soft wind and a harp run between chapters
+function music() {
+  if (L.song) { song = new Audio(L.song); song.loop = true; song.volume = 0.6; song.onerror = () => { song = null; box() }; song.play().catch(() => {}) } else box()
+}
+function box() {
+  ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = muted ? 0 : 0.5; out.connect(ac.destination)
+  const echo = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); echo.delayTime.value = 0.42; fb.gain.value = 0.38; wet.gain.value = 0.32; echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(out)
+  const hz = (m) => 440 * 2 ** ((m - 69) / 12)
+  const tone = (m, t, d, v, type) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = hz(m); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (d > 3 ? 1.2 : 0.008)); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(out); if (d < 3) g.connect(echo); o.start(t); o.stop(t + d + 0.05) }
+  const pluck = (m, t, v) => { tone(m, t, 2.2, v, 'sine'); tone(m + 12, t, 1.1, v * 0.3, 'sine'); tone(m + 19, t, 0.4, v * 0.12, 'triangle') }
+  // D  A/C#  Bm  F#m  G  D  Em  A
+  const CH = [[50, 62, 66, 69], [49, 61, 64, 69], [47, 59, 62, 66], [54, 61, 66, 69], [43, 59, 62, 67], [50, 62, 66, 69], [52, 59, 64, 67], [45, 61, 64, 69]], PAT = [0, 2, 3, 2, 1, 3, 2, 1]
+  const TUNE = [78, 0, 76, 74, 73, 0, 0, 69, 71, 0, 74, 78, 76, 0, 73, 0, 74, 0, 79, 78, 78, 0, 0, 74, 76, 0, 74, 71, 73, 0, 0, 0]
+  chime = () => { const t = ac.currentTime + 0.05, c = CH[Math.floor(step / 8) % 8]; for (let i = 0; i < 12; i++) pluck(c[1 + i % 3] + 12 * (1 + Math.floor(i / 3)) - 12, t + 0.25 + i * 0.055, 0.03) ; const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * 1.6, ac.sampleRate), d = b.getChannelData(0), f = ac.createBiquadFilter(), g = ac.createGain(); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n.buffer = b; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(1500, t + 0.6); f.frequency.exponentialRampToValueAtTime(320, t + 1.5); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.5); g.gain.linearRampToValueAtTime(0, t + 1.5); n.connect(f); f.connect(g); g.connect(out); n.start(t) }
+  // fireworks: a rising whistle, then a soft thump and crackle
+  boom = (rise) => { const t = ac.currentTime, len = rise ? 1 : 1.8, n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0), f = ac.createBiquadFilter(), g = ac.createGain(); for (let i = 0; i < d.length; i++) { const u = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * (rise ? 1 : Math.exp(-u * 5) + (Math.random() < 0.004 ? 5 * Math.exp(-u * 1.6) : 0)) } n.buffer = b; if (rise) { f.type = 'bandpass'; f.Q.value = 14; f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(1500, t + 1); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.5); g.gain.linearRampToValueAtTime(0, t + 1) } else { f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(260, t + 0.5); g.gain.value = 0.4; const o = ac.createOscillator(), h = ac.createGain(); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.4); h.gain.setValueAtTime(0.4, t); h.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(h); h.connect(out); o.start(t); o.stop(t + 0.7) } n.connect(f); f.connect(g); g.connect(out); n.start(t) }
+  let step = 0, at = ac.currentTime + 0.2
+  setInterval(() => {
+    while (at < ac.currentTime + 1.2) {                // eight soft notes a bar, a melody every second round
+      const bar = Math.floor(step / 8) % 8, k = step % 8, c = CH[bar]
+      if (at > ac.currentTime - 0.1) {
+        if (k === 0) c.forEach((m, i) => tone(i ? m : m - 0, at, 4.6, i ? 0.022 : 0.075, i ? 'triangle' : 'sine'))
+        pluck(c[1 + (PAT[k] % 3)] + 12, at + Math.random() * 0.012, 0.055 + (k ? 0 : 0.03))
+        if (k % 2 === 0 && Math.floor(step / 64) % 2) { const m = TUNE[bar * 4 + k / 2]; if (m) pluck(m + 12, at, 0.085) }
+      }
+      at += 0.44; step++
+    }
+  }, 300)
+}
+$('#snd').onclick = () => { muted = !muted; $('#snd').classList.toggle('off', muted); if (song) song.muted = muted; if (out) out.gain.setTargetAtTime(muted ? 0 : 0.5, ac.currentTime, 0.2) }
+document.addEventListener('visibilitychange', () => { if (song) document.hidden ? song.pause() : song.play().catch(() => {}); if (ac) document.hidden ? ac.suspend() : ac.resume() })
+
+let gateReady = false
+const gateSay = (m) => { const f = $('#gate iframe'); if (f) f.contentWindow.postMessage(m, '*') }
+const leaveGate = () => { if (cur >= 0) return; go(0) }
+$('#env').onclick = () => {
+  if ($('#gate').classList.contains('open')) return
+  $('#gate').classList.add('open'); music(); try { navigator.vibrate && navigator.vibrate(40) } catch (e) {}
+  if (!gateReady) return leaveGate()                 // no 3D on this device: go straight in
+  gateSay({ love: 'open' }); setTimeout(leaveGate, 14000)
+}
+$('#env').onpointermove = (e) => gateSay({ love: 'move', x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 })
+setTimeout(() => $('#gate') && $('#gate').classList.add('ready'), 7000)
+
+// index.html#5 jumps straight to chapter 5 (for checking your changes)
+if (/^#\d+$/.test(location.hash)) { $('#gate').remove(); seen = END; go(Math.min(FIN, +location.hash.slice(1) - 1)) }
+</script>
+</body>
+</html>

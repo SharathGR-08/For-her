@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Portrait</title><script src="../config.js"></script><script>addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')parent.postMessage({love:e.key},'*')});(()=>{let W=0,D=0,now=-1,left=0,req=0;const q=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{req++;return q(n=>{if(n!==now){now=n;left=req;req=0}if(D)return;f(n);if(--left===0&&W)take()})};const take=()=>{W=0;D=1;const c=[...document.querySelectorAll('canvas')].filter(c=>c.clientWidth>innerWidth*.6).sort((a,b)=>b.width*b.height-a.width*a.height)[0],no=()=>parent.postMessage({love:'snap'},'*');if(!c)return no();const k=Math.min(1,1920/c.width);createImageBitmap(c,{resizeWidth:Math.round(c.width*k),resizeHeight:Math.round(c.height*k),resizeQuality:'medium'}).then(b=>parent.postMessage({love:'snap',img:b},'*',[b]),no)};addEventListener('message',e=>{if(e.data&&e.data.snap)W=1})})()</script><style>@font-face{font-family:'Great Vibes';src:url('../assets/great-vibes.woff2')}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#0a060b;display:grid;place-items:center;padding-top:9vh;box-sizing:border-box}body{background:radial-gradient(ellipse 60% 75% at 50% 48%,#5a2233,#25101a 55%,#0f070c);perspective:1100px}
+#f{position:relative;padding:clamp(13px,2.4vh,22px);transform-style:preserve-3d;will-change:transform;background:linear-gradient(135deg,#f7dc9c,#a8712c 22%,#ffeeb8 38%,#8d5a20 58%,#f3cf85 78%,#7d4c1a);box-shadow:0 40px 90px #000c,0 8px 20px #0009,inset 0 0 0 1px #fff3,inset 0 0 0 clamp(5px,.9vh,8px) #7a4b1c66,inset 0 0 0 clamp(6px,1.05vh,10px) #ffe9b577}
+#f::before{content:'';position:absolute;inset:clamp(11px,2.1vh,19px);box-shadow:0 0 0 2px #4d2b0e,inset 0 0 26px #000c;z-index:1;pointer-events:none}
+#f::after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#fff2 47%,#ffffff30 50%,#fff1 53%,transparent 65%) var(--g,50%) 0/260% 100% no-repeat}
+canvas{display:block;touch-action:none;cursor:crosshair;background:#0a060b}</style></head><body><div id="f"><canvas id="c"></canvas></div>
+<script>
+// Photo rewritten in "I love you"
+const L = window.LOVE || {}, PH = (L.photos || []).slice(0, 1), NAME = L.herName || '';
+const WD = ['I love you', 'मुझे तुमसे प्यार है', "je t'aime", 'te amo', 'ti amo', 'ich liebe dich', '사랑해', '愛してる', 'seni seviyorum', 'eu te amo', 'я тебя люблю', 'ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ', NAME, NAME].filter(Boolean);
+const c = document.getElementById('c'), x = c.getContext('2d'), pr = Math.min(2, devicePixelRatio || 1);
+let W, H, cur = null, idx = 0, t0 = 0, trail = [], touched = -9999, auto = 0;
+const mk = () => { const a = document.createElement('canvas'); a.width = W * pr; a.height = H * pr; const g = a.getContext('2d'); g.scale(pr, pr); return [a, g]; };
+const ez = v => { v = Math.max(0, Math.min(1, v)); return v * v * (3 - 2 * v); };
+// the photo, cut out by the text: every letter shows the piece of photo under it
+function layer(im, text, colour) {
+  const [b, h] = mk(); h.drawImage(im, 0, 0, W, H); const d = h.getImageData(0, 0, b.width, b.height), v = d.data;
+  for (let i = 0; i < v.length; i += 4) {
+    if (colour) for (let j = 0; j < 3; j++) v[i + j] = v[i + j] * 1.22 + 10;
+    else { const q = Math.pow((.3 * v[i] + .59 * v[i + 1] + .11 * v[i + 2]) / 255, 1.05) * 310 + 6; v[i] = q; v[i + 1] = q * .96; v[i + 2] = q * .97; }
+  }
+  h.putImageData(d, 0, 0);
+  const [a, g] = mk(); g.drawImage(text, 0, 0, W, H); g.drawImage(text, 0, 0, W, H); g.globalCompositeOperation = 'source-in'; g.drawImage(b, 0, 0, W, H);
+  g.globalCompositeOperation = 'destination-over'; g.globalAlpha = .32; g.drawImage(b, 0, 0, W, H); return a;
+}
+function build(im) {
+  const k = Math.min(innerWidth * .86 / im.width, innerHeight * .62 / im.height); W = Math.round(im.width * k); H = Math.round(im.height * k);
+  c.width = W * pr; c.height = H * pr; c.style.width = W + 'px'; c.style.height = H + 'px';
+  const [ta, t] = mk(), fs = Math.max(6.5, H / 92); t.font = `800 ${fs}px Georgia,"Nirmala UI",serif`; t.fillStyle = '#fff'; t.textBaseline = 'middle';
+  for (let y = fs / 2; y < H + fs; y += fs * 1.02) { let X = -Math.random() * 50; while (X < W) { const p = WD[Math.random() * WD.length | 0]; t.fillText(p, X, y); X += t.measureText(p).width + fs * .3; } }
+  cur = { g: layer(im, ta, false), c: layer(im, ta, true), m: mk() }; t0 = performance.now(); trail = [];
+}
+const load = i => { const im = new Image(); im.onload = () => build(im); im.src = PH[i]; };
+if (PH.length) load(0);
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => PH.length && load(idx), 200); });
+c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); touched = performance.now(); trail.push([e.clientX - r.left, e.clientY - r.top, touched]); });
+let tx = 0, ty = 0, gx = 0, gy = 0; const fr = document.getElementById('f'); addEventListener('pointermove', e => { gx = e.clientX / innerWidth * 2 - 1; gy = e.clientY / innerHeight * 2 - 1; });
+(function f() {
+  requestAnimationFrame(f); { const n = performance.now(), i = n - touched > 2500, s = n / 1000; tx += ((i ? Math.sin(s * .6) * .7 : gx) - tx) * .06; ty += ((i ? Math.cos(s * .45) * .5 : gy) - ty) * .06; fr.style.transform = `rotateY(${tx * 11}deg) rotateX(${-ty * 8}deg)`; fr.style.setProperty('--g', 50 - tx * 60 + '%'); } if (!cur) return;
+  const n = performance.now(), t = (n - t0) / 1000;
+  if (n - touched > 1800 && n - auto > 50) { auto = n; trail.push([W * (.5 + .34 * Math.sin(t * .9)), H * (.45 + .32 * Math.sin(t * .63 + 1)), n]); }
+  trail = trail.filter(p => n - p[2] < 1600).slice(-90);
+  const R = Math.max(W, H) * .15, [ma, m] = cur.m; m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, W, H);
+  for (const p of trail) { const g = m.createRadialGradient(p[0], p[1], 0, p[0], p[1], R); g.addColorStop(0, `rgba(255,255,255,${.5 * (1 - (n - p[2]) / 1600)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); m.fillStyle = g; m.fillRect(p[0] - R, p[1] - R, 2 * R, 2 * R); }
+  const all = ez((t - 11) / 5); if (all > 0) { m.fillStyle = `rgba(255,255,255,${all})`; m.fillRect(0, 0, W, H); }
+  m.globalCompositeOperation = 'source-in'; m.drawImage(cur.c, 0, 0, W, H);
+  const u = ez(t / 3.5) * H * 1.1; x.setTransform(pr, 0, 0, pr, 0, 0); x.clearRect(0, 0, W, H); x.globalAlpha = PH.length > 1 ? 1 - ez((t - 21) / 1.5) : 1;
+  x.save(); x.beginPath(); x.rect(0, 0, W, u); x.clip(); x.drawImage(cur.g, 0, 0, W, H); x.drawImage(ma, 0, 0, W, H); x.restore();
+  if (t < 3.4) { x.fillStyle = 'rgba(255,190,205,.5)'; x.fillRect(0, u - 1, W, 1.5); }
+  if (PH.length > 1 && t > 22.6) { idx = (idx + 1) % PH.length; cur = null; load(idx); }
+})();
+</script></body></html>

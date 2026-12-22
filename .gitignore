@@ -1,0 +1,17 @@
+# private: her photos and any config that points at them
+photo/
+public/photo/
+config.local.js
+setup.html
+
+# tooling
+node_modules/
+.wrangler/
+.vercel/
+.dev.vars
+.env*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

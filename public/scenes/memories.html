@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memories</title><script src="../config.js"></script><script>addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')parent.postMessage({love:e.key},'*')});(()=>{let W=0,D=0,now=-1,left=0,req=0;const q=requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>{req++;return q(n=>{if(n!==now){now=n;left=req;req=0}if(D)return;f(n);if(--left===0&&W)take()})};const take=()=>{W=0;D=1;const c=[...document.querySelectorAll('canvas')].filter(c=>c.clientWidth>innerWidth*.6).sort((a,b)=>b.width*b.height-a.width*a.height)[0],no=()=>parent.postMessage({love:'snap'},'*');if(!c)return no();const k=Math.min(1,1920/c.width);createImageBitmap(c,{resizeWidth:Math.round(c.width*k),resizeHeight:Math.round(c.height*k),resizeQuality:'medium'}).then(b=>parent.postMessage({love:'snap',img:b},'*',[b]),no)};addEventListener('message',e=>{if(e.data&&e.data.snap)W=1})})()</script><style>@font-face{font-family:'Great Vibes';src:url('../assets/great-vibes.woff2')}</style>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#4a2030,#1c0c14 75%);touch-action:none;-webkit-user-select:none;user-select:none}
+#bok{position:fixed;inset:0}
+.p{position:absolute;left:0;top:0;padding:0;border:0;cursor:grab;will-change:transform;background:#fffaf2;box-shadow:0 10px 26px #0008,0 1px 2px #0006;border-radius:2px;transition:transform .7s cubic-bezier(.2,.9,.25,1)}
+.p.drag{transition:none;cursor:grabbing}.p.big{box-shadow:0 30px 90px #000c}
+.p:focus-visible{outline:3px solid #f4a9ba;outline-offset:3px}
+.p img{position:absolute;left:6%;top:5.200%;width:88%;height:74%;object-fit:cover;object-position:50% 30%;pointer-events:none;filter:saturate(.95) contrast(1.03)}
+.p span{position:absolute;left:4%;right:4%;top:80.500%;height:17%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Great Vibes","Segoe Script",cursive;color:#4a1a2a;line-height:1.05;overflow:hidden}
+.p::before{content:'';position:absolute;left:35%;width:30%;height:7%;top:-3.500%;background:#f4c9b466;box-shadow:0 1px 2px #0003;transform:rotate(-2deg);z-index:1}
+</style></head><body><canvas id="bok"></canvas>
+<script>
+// Her photos as polaroids: they drop in one by one. Drag them around, tap one to look closer.
+const L = window.LOVE || {}, PH = (L.photos || []).slice(0, 8), CP = L.captions || [], n = PH.length, els = [];
+let W, H, w, h, top0, z = 10, big = null;
+const seed = PH.map((_, i) => [Math.sin(i * 12.99) * .5, Math.sin(i * 78.2 + 1) * .5, Math.sin(i * 4.3 + 2) * 9]);
+function place() {
+  W = innerWidth; H = innerHeight; top0 = H * .2; const ah = H * .69, port = W < H, cols = port ? (n < 3 ? 1 : 2) : Math.min(n, n > 5 ? 4 : n), rows = Math.ceil(n / cols);
+  h = Math.min(ah / rows * (rows > 1 ? .97 : .92), (W * .94 / cols) * 1.22 * (port && cols > 1 ? .93 : 1.06)); w = h / 1.22;
+  els.forEach((e, i) => { const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols), c = i % cols, sx = Math.min(W * .94 / inRow, w * 1.12), sy = rows > 1 ? (ah - h) / (rows - 1) : 0;
+    e.x = W / 2 + (c - (inRow - 1) / 2) * sx - w / 2 + seed[i][0] * w * .1; e.y = top0 + r * sy + (rows > 1 ? 0 : (ah - h) / 2) + seed[i][1] * h * .06; e.r = seed[i][2]; e.el.style.width = w + 'px'; e.el.style.height = h + 'px'; e.cap.style.fontSize = Math.max(13, w * (CP[i] && CP[i].length > 22 ? .078 : .115)) + 'px'; put(e); });
+}
+function put(e) {
+  if (!e.in) { e.el.style.transform = `translate(${e.x + (seed[els.indexOf(e)][0]) * W}px,${-h * 1.6}px) rotate(${e.r * 6}deg)`; return; }
+  if (e === big) { const k = Math.min(W * .84 / w, H * .7 / h); e.el.style.transform = `translate(${W / 2 - w / 2}px,${H * .54 - h / 2}px) rotate(-1.5deg) scale(${k})`; }
+  else e.el.style.transform = `translate(${e.x}px,${e.y}px) rotate(${e.r}deg)`;
+}
+const zoom = (e) => { const o = big; big = big === e ? null : e; if (o) { o.el.classList.remove('big'); put(o); } if (big) { e.el.style.zIndex = ++z; e.el.classList.add('big'); put(e); } };
+PH.forEach((s, i) => { const el = document.createElement('button'), im = new Image(), cap = document.createElement('span'), e = { el, cap, in: false }; el.className = 'p'; im.src = s; im.alt = ''; cap.textContent = CP[i] || ''; el.setAttribute('aria-label', 'Photo ' + (i + 1) + (CP[i] ? ': ' + CP[i] : '')); el.append(im, cap); el.style.zIndex = i + 1; document.body.append(el); els.push(e);
+  let d = null;
+  el.onpointerdown = (v) => { el.setPointerCapture(v.pointerId); d = [v.clientX, v.clientY, e.x, e.y, 0]; if (e !== big) el.style.zIndex = ++z; };
+  el.onpointermove = (v) => { if (!d || e === big) return; const a = v.clientX - d[0], b = v.clientY - d[1]; if (Math.hypot(a, b) > 6) d[4] = 1; if (d[4]) { el.classList.add('drag'); e.x = d[2] + a; e.y = d[3] + b; e.r += v.movementX * .03 || 0; put(e); } };
+  el.onpointerup = () => { el.classList.remove('drag'); if (d && !d[4]) zoom(e); d = null; }; el.onpointercancel = () => { d = null; el.classList.remove('drag'); };
+  el.onclick = (v) => { if (v.detail === 0) zoom(e); };
+  setTimeout(() => { e.in = true; put(e); }, 1300 + i * 750); });
+place(); addEventListener('resize', place);
+document.body.addEventListener('pointerdown', (v) => { if (big && !v.target.closest('.p')) zoom(big); });
+// warm out-of-focus lights
+const c = document.getElementById('bok'), x = c.getContext('2d'), B = [...Array(26)].map(() => [Math.random(), Math.random(), 14 + Math.random() * 46, Math.random() * 6, Math.random()]);
+(function f(t) { if (c.width !== innerWidth || c.height !== innerHeight) { c.width = innerWidth; c.height = innerHeight; } x.clearRect(0, 0, c.width, c.height); for (const b of B) { x.fillStyle = `hsla(${345 + b[4] * 45},80%,72%,${.05 + .05 * Math.sin(t / 1500 + b[3])})`; x.beginPath(); x.arc((b[0] + Math.sin(t / 9000 + b[3]) * .03) * c.width, b[1] * c.height, b[2], 0, 7); x.fill(); } requestAnimationFrame(f); })(0);
+</script></body></html>

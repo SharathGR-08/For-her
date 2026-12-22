@@ -2,9 +2,11 @@
 {
   "name": "for-her",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
   "assets": {
     "directory": "./public",
-    "html_handling": "none",
+    // serve public/index.html at "/" (and index.html of any folder at its path)
+    "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
   }
 }

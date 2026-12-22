@@ -28,7 +28,11 @@ Both use `public/_headers` for caching and security headers.
 
 ## Photos
 
-This repository holds no photos on purpose, because it is public. To add photos for a private copy, put them next to `index.html` and list them in `config.js` (`photos` and `ascii`). Keep that copy off public repositories: anyone with the link can see whatever is deployed.
+Her three photos are built into `public/config.js` and drawn as full-screen portraits made of words (chapters 1, 5 and 11). To change them, open `setup.html` from a local copy, pick new photos, and replace `public/config.js` with the file it saves.
+
+## Phone
+
+Works on phones in portrait and landscape: safe areas for notches, no pull-to-refresh or bounce mid-story, no double-tap zoom, lighter effects on small screens. Best in Chrome or Safari with sound on.
 
 ## Built with
 
